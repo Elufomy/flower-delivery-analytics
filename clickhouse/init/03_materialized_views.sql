@@ -1,6 +1,6 @@
 
 -- Удаляем старое представление, если оно уже существует
-DROP VIEW IF EXISTS flowers.orders_per_minute_mv;
+DROP TABLE IF EXISTS flowers.orders_per_minute_mv;
 
 
 -- Агрегация заказов по минутам и городам
