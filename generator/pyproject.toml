@@ -1,0 +1,20 @@
+[project]
+name = "flower-generator"
+version = "0.1.0"
+description = "Flower delivery order stream generator"
+requires-python = ">=3.11"
+dependencies = [
+    "clickhouse-connect>=0.8.0",
+    "python-dotenv>=1.0.0",
+    "pydantic>=2.0.0"
+]
+
+[project.scripts]
+flower-generator = "generator.cli:main"
+
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
