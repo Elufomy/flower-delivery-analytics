@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+# Папка с локальными данными (выгрузки, дампы, временные файлы)
+data/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# VS Code
+.vscode/
