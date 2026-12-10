@@ -51,101 +51,101 @@ flowchart LR
 ```mermaid
 erDiagram
     CUSTOMERS {
-        int customer_id PK
-        string first_name
-        string last_name
-        string email
-        string phone
+        _ customer_id PK
+        _ first_name
+        _ last_name
+        _ email
+        _ phone
     }
 
     COURIERS {
-        int courier_id PK
-        string first_name
-        string last_name
-        string phone
-        string work_district
-        string vehicle
-        string status
-        datetime hired_at
+        _ courier_id PK
+        _ first_name
+        _ last_name
+        _ phone
+        _ work_district
+        _ vehicle
+        _ status
+        _ hired_at
     }
 
     SHOPS {
-        int shop_id PK
-        string name
-        string city
-        string district
-        string address
-        float latitude
-        float longitude
-        boolean is_active
+        _ shop_id PK
+        _ name
+        _ city
+        _ district
+        _ address
+        _ latitude
+        _ longitude
+        _ is_active
     }
 
     SHOP_HOURS {
-        int shop_id PK, FK
-        int day_of_week PK
-        time opening_time
-        time closing_time
-        boolean is_closed
-        boolean is_24_hours
+        _ shop_id PK, FK
+        _ day_of_week PK
+        _ opening_time
+        _ closing_time
+        _ is_closed
+        _ is_24_hours
     }
 
     PRODUCTS {
-        int product_id PK
-        string name
-        string kind
-        string category
-        decimal base_price
+        _ product_id PK
+        _ name
+        _ kind
+        _ category
+        _ base_price
     }
 
     SHOP_PRODUCTS {
-        int shop_id PK, FK
-        int product_id PK, FK
-        int stock_quantity
-        decimal price
-        datetime updated_at
+        _ shop_id PK, FK
+        _ product_id PK, FK
+        _ stock_quantity
+        _ price
+        _ updated_at
     }
 
     ORDERS {
-        int order_id PK
-        int customer_id FK
-        int shop_id FK
-        int courier_id FK
-        datetime created_at
-        datetime assigned_at
-        datetime courier_arrived_at
-        datetime picked_up_at
-        datetime delivered_at
-        string delivery_address
-        float delivery_latitude
-        float delivery_longitude
-        string city
-        string to_district
-        float distance_km
-        decimal total_price
-        int delivery_minutes
-        int rating
-        boolean holiday
-        string status
-        boolean is_anomaly
+        _ order_id PK
+        _ customer_id FK
+        _ shop_id FK
+        _ courier_id FK
+        _ created_at
+        _ assigned_at
+        _ courier_arrived_at
+        _ picked_up_at
+        _ delivered_at
+        _ delivery_address
+        _ delivery_latitude
+        _ delivery_longitude
+        _ city
+        _ to_district
+        _ distance_km
+        _ total_price
+        _ delivery_minutes
+        _ rating
+        _ holiday
+        _ status
+        _ is_anomaly
     }
 
     ORDER_ITEMS {
-        int order_item_id PK
-        int order_id FK
-        int product_id FK
-        int quantity
-        decimal unit_price
-        decimal line_total
+        _ order_item_id PK
+        _ order_id FK
+        _ product_id FK
+        _ quantity
+        _ unit_price
+        _ line_total
     }
 
     CUSTOMERS ||--o{ ORDERS : оформляет
     COURIERS ||--o{ ORDERS : доставляет
     SHOPS ||--o{ ORDERS : выполняет
-    SHOPS ||--o{ SHOP_HOURS : работает
+    SHOPS ||--o{ SHOP_HOURS : имеет
     SHOPS ||--o{ SHOP_PRODUCTS : предлагает
-    PRODUCTS ||--o{ SHOP_PRODUCTS : продаётся_в
+    PRODUCTS ||--o{ SHOP_PRODUCTS : "продаётся в"
     ORDERS ||--|{ ORDER_ITEMS : содержит
-    PRODUCTS ||--o{ ORDER_ITEMS : входит_в
+    PRODUCTS ||--o{ ORDER_ITEMS : "входит в"
 ```
 
 **Основные бизнес-правила:**
@@ -160,7 +160,7 @@ erDiagram
 
 Генератор формирует несколько связанных потоков данных. При моделировании спроса учитываются время суток, сезонность, праздники, доступность товаров и курьеров. В данные также закладываются искусственные аномалии.
 
-Загрузка выполняется пакетами. Параметры генерации задаются через переменные окружения; для устойчивости предусматриваются повторные попытки подключения и корректное завершение работы.
+Генератор использует настраиваемые параметры, отдельные модули для создания справочных данных и механизм повторных попыток при ошибках подключения. Реализация пакетной загрузки и основного цикла генерации находится в работе.
 
 ClickHouse хранит исходные данные, а Materialized View формирует агрегаты для анализа. В Superset планируется дашборд с показателями заказов, выручки, категорий, времени доставки и аномалий. В Jupyter Notebook будут подготовлены SQL-запросы, графики и аналитические выводы.
 
@@ -183,15 +183,19 @@ ClickHouse хранит исходные данные, а Materialized View фо
 | № | Этап | Что входит | Статус |
 | ---: | --- | --- | --- |
 | 1 | Подготовка проекта | Структура репозитория, Git, Docker, конфигурация окружения | Выполнено частично |
-| 2 | База данных | Модель данных, таблицы ClickHouse, движки, Materialized View | В работе |
-| 3 | Генератор данных | Генерация связанных данных, сезонность, аномалии, пакетная загрузка | Не начато |
-| 4 | Потоковая обработка | Проверка поступления данных, агрегатов и устойчивости загрузки | Не начато |
+| 2 | База данных         | Модель данных, таблицы ClickHouse, движки, Materialized View                      | Выполнено |
+| 3 | Генератор данных    | Генерация справочников, связанных данных, сезонность, аномалии, пакетная загрузка | В работе  |
+| 4 | Потоковая обработка | Проверка поступления данных, агрегатов и устойчивости загрузки                    | Не начато |
 | 5 | Apache Superset | Подключение к ClickHouse, настройка дашборда и фильтров | Не начато |
 | 6 | Jupyter Notebook | Подключение к базе, SQL-запросы, графики и выводы | Не начато |
 | 7 | Интеграция и тестирование | Запуск всей системы, healthchecks, volumes, проверка сохранности данных | Не начато |
 | 8 | Документация и демонстрация | README, скриншоты, описание запуска и подготовка к защите | В работе |
 
-**Текущий результат:** создан GitHub-репозиторий, подготовлена структура проекта, настроен и запущен ClickHouse в Docker Compose. Модель данных согласована; её актуализация в SQL-файлах и дальнейшая реализация компонентов выполняются по этапам.
+**Текущий результат:** Создан GitHub-репозиторий и настроена работа с отдельными ветками. Подготовлена и проверена модель данных, созданы таблицы ClickHouse и Materialized View для поминутной агрегации заказов.
+
+Реализованы и протестированы модули генерации покупателей, курьеров, магазинов, расписания, товаров и ассортимента. Добавлен расчёт сезонности спроса и механизм повторных попыток при ошибках.
+
+Следующий этап — реализация бизнес-логики оформления заказов, назначения магазинов и курьеров, а затем подключение генератора к ClickHouse.
 
 ## Запуск
 
@@ -244,10 +248,28 @@ docker compose down
 flower_delivery/
 ├── clickhouse/
 │   └── init/
+│       ├── 01_database.sql
+│       ├── 02_tables.sql
+│       └── 03_materialized_views.sql
 ├── generator/
-│   └── src/generator/
+│   ├── src/generator/
+│   │   ├── generation/
+│   │   │   ├── constants.py
+│   │   │   ├── customers.py
+│   │   │   ├── couriers.py
+│   │   │   ├── shops.py
+│   │   │   ├── products.py
+│   │   │   ├── seasonality.py
+│   │   │   └── orders.py
+│   │   ├── config.py
+│   │   ├── models.py
+│   │   ├── retry.py
+│   │   └── cli.py
+│   ├── Dockerfile
+│   └── pyproject.toml
 ├── jupyter/
 ├── notebooks/
+│   └── analysis.ipynb
 ├── superset/
 ├── docs/
 │   └── screenshots/
@@ -256,5 +278,5 @@ flower_delivery/
 ├── .gitignore
 └── README.md
 ```
-
+Это целевая структура: `orders.py`, `cli.py`, Dockerfile и Notebook ещё не закончены.
 Все данные проекта генерируются искусственно и не относятся к реальным покупателям, магазинам или курьерам.
